@@ -1,0 +1,28 @@
+package main
+
+import (
+	"database/sql"
+	"fmt"
+	"log"
+	"net/http"
+
+	"github.com/LelouchFR/pixart-backend/internal/api"
+	"github.com/LelouchFR/pixart-backend/internal/utils"
+)
+
+
+func main() {
+    // connect to the database
+    db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(127.0.0.1:3306)/pixart", utils.GetEnvVar("MYSQLUSER"), utils.GetEnvVar("MYSQLPASSWD")))
+    if err != nil {
+        log.Fatal(err)
+    }
+    defer db.Close()
+
+    // setup routes
+    api.SetupRoutes(db)
+
+    // mysql server on port 3306
+    // backend on port 8080
+    http.ListenAndServe(":8080", nil)
+}
