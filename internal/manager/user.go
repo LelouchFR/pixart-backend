@@ -76,3 +76,18 @@ func GetUser(db *sql.DB, username string) (*models.User, error) {
 
     return &user, nil
 }
+
+func GetUserWithUID(db *sql.DB, id int) (*models.User, error) {
+    query := "SELECT id, username, department, tiles_placed FROM user WHERE id = ?"
+    var user models.User
+
+    err := db.QueryRow(query, id).Scan(&user.Id, &user.Username, &user.Department, &user.TilesPlaced)
+    if err != nil {
+        if err == sql.ErrNoRows {
+            return nil, fmt.Errorf("no user found with id: %d", id)
+        }
+        return nil, err
+    }
+
+    return &user, nil
+}
