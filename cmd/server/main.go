@@ -20,16 +20,10 @@ func main() {
     }
     defer db.Close()
 
-    err = manager.CreateCanvas(db, 11, 11)
+    err = manager.CreateCanvas(db, 100, 100) // does not delete existing placed pixels
     if err != nil {
         log.Fatal(err)
     }
-    pixel, err := manager.GetPixel(db, 9, 8)
-    if err != nil {
-        log.Fatal(err)
-    }
-    fmt.Printf("Pixel x: %d y: %d color: %d\n", pixel.X, pixel.Y, pixel.Color)
-
 
     // setup routes
     api.SetupRoutes(db)
