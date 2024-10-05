@@ -40,7 +40,7 @@ func UpdateUser(db *sql.DB, id int, username string, department int, tiles_place
     return nil
 }
 
-func UpdateUserID(db *sql.DB, id int, username string) (error) {
+func UpdateUserID(db *sql.DB, id int, username string) error {
     query := "UPDATE SET id = ? WHERE user = ?"
     _, err := db.Exec(query, id, username)
     if err != nil {
@@ -51,7 +51,7 @@ func UpdateUserID(db *sql.DB, id int, username string) (error) {
     return nil
 }
 
-func UpdateUserTilesPlaced(db *sql.DB, id int, username string, tiles_placed int) (error) {
+func UpdateUserTilesPlaced(db *sql.DB, id int, username string, tiles_placed int) error {
     query := "UPDATE SET tiles_placed = ? WHERE id = ? AND username = ?"
     _, err := db.Exec(query, tiles_placed, id, username)
     if err != nil {
@@ -70,6 +70,21 @@ func GetUser(db *sql.DB, username string) (*models.User, error) {
     if err != nil {
         if err == sql.ErrNoRows {
             return nil, fmt.Errorf("no user found with username: %s", username)
+        }
+        return nil, err
+    }
+
+    return &user, nil
+}
+
+func GetUserWithUID(db *sql.DB, id int) (*models.User, error) {
+    query := "SELECT id, username, department, tiles_placed FROM user WHERE id = ?"
+    var user models.User
+
+    err := db.QueryRow(query, id).Scan(&user.Id, &user.Username, &user.Department, &user.TilesPlaced)
+    if err != nil {
+        if err == sql.ErrNoRows {
+            return nil, fmt.Errorf("no user found with id: %d", id)
         }
         return nil, err
     }
