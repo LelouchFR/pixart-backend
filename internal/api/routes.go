@@ -7,9 +7,14 @@ import (
 	"strconv"
 
 	"github.com/LelouchFR/pixart-backend/internal/manager"
+	"github.com/LelouchFR/pixart-backend/internal/websocket"
 )
 
 func SetupRoutes(db *sql.DB) {
+    wsmanager := websocket.NewManager()
+
+    http.HandleFunc("/ws", wsmanager.ServeWS)
+
     http.HandleFunc("/auth", LoginHandler)
 
     http.HandleFunc("/search", func(w http.ResponseWriter, r *http.Request) {
