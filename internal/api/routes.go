@@ -1,16 +1,22 @@
 package api
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"net/http"
 	"strconv"
 
 	"github.com/LelouchFR/pixart-backend/internal/manager"
+    "github.com/LelouchFR/pixart-backend/internal/websocket"
 )
 
 func SetupRoutes(db *sql.DB) {
-    http.HandleFunc("/auth", LoginHandler)
+    ctx := context.Background()
+    wsmanager := websocket.NewManager(ctx)
+
+    http.HandleFunc("/ws", wsmanager.ServeWS)
+    http.HandleFunc("/login", wsmanager.LoginHandler)
 
     http.HandleFunc("/search", func(w http.ResponseWriter, r *http.Request) {
         username := r.URL.Query().Get("username")

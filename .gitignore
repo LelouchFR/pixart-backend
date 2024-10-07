@@ -1,2 +1,5 @@
 bin
 .env
+
+server.key
+server.crt
