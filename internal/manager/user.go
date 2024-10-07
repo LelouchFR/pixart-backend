@@ -5,12 +5,29 @@ import (
 	"fmt"
 
 	_ "github.com/go-sql-driver/mysql"
-    "github.com/LelouchFR/pixart-backend/internal/models"
 )
 
-func CreateUser(db *sql.DB, id int, username string, department int) (error) {
+type User struct {
+    Id int `json:"id"`
+    Username string `json:"username"`
+    Department int `json:"department"`
+    TilesPlaced int `json:"tiles_placed"`
+}
+
+func NewUser(id int, username string, department int) *User {
+    usr := &User{
+        Id: id,
+        Username: username,
+        Department: department,
+        TilesPlaced: 0,
+    }
+
+    return usr
+}
+
+func (usr *User) CreateUser(db *sql.DB) error {
     query := "INSERT INTO user VALUES (?, ?, ?, 0)"
-    _, err := db.Exec(query, id, username, department)
+    _, err := db.Exec(query, usr.Id, usr.Username, usr.Department)
     if err != nil {
         return err
     }
@@ -18,20 +35,20 @@ func CreateUser(db *sql.DB, id int, username string, department int) (error) {
     return nil
 }
 
-func DeleteUser(db *sql.DB, id int, username string) (error) {
+func (usr *User) DeleteUser(db *sql.DB) error {
     query := "DELETE FROM user WHERE id = ? AND username = ?"
-    _, err := db.Exec(query, id, username)
+    _, err := db.Exec(query, usr.Id, usr.Username)
     if err != nil {
         return err
     }
 
-    fmt.Printf("User '%s' has been deleted\n", username)
+    fmt.Printf("User '%s' has been deleted\n", usr.Username)
     return nil
 }
 
-func UpdateUser(db *sql.DB, id int, username string, department int, tiles_placed int) (error) {
-    query := "UPDATE SET id = ?, username = ?, department = ?, tiles_placed = ?"
-    _, err := db.Exec(query, id, username, department, tiles_placed)
+func (usr *User) updateUser(db *sql.DB, id int, username string, department int) error {
+    query := "UPDATE SET id = ?, username = ?, department = ? WHERE id = ? AND username = ? AND department = ?"
+    _, err := db.Exec(query, id, username, department, usr.Id, usr.Username, usr.Department)
     if err != nil {
         return err
     }
@@ -40,51 +57,26 @@ func UpdateUser(db *sql.DB, id int, username string, department int, tiles_place
     return nil
 }
 
-func UpdateUserID(db *sql.DB, id int, username string) error {
-    query := "UPDATE SET id = ? WHERE user = ?"
-    _, err := db.Exec(query, id, username)
-    if err != nil {
-        return err
-    }
-
-    fmt.Printf("user %s's id has been changed to %d", username, id)
-    return nil
-}
-
-func UpdateUserTilesPlaced(db *sql.DB, id int, username string, tiles_placed int) error {
+func (usr *User) updateUserTilesPlaced(db *sql.DB) error {
+    usr.TilesPlaced++
     query := "UPDATE SET tiles_placed = ? WHERE id = ? AND username = ?"
-    _, err := db.Exec(query, tiles_placed, id, username)
+    _, err := db.Exec(query, usr.TilesPlaced, usr.Id, usr.Username)
     if err != nil {
         return err
     }
 
-    fmt.Printf("%s has placed a tile (n: %d)", username, tiles_placed)
+    fmt.Printf("%s has placed a tile (n: %d)", usr.Username, usr.TilesPlaced)
     return nil
 }
 
-func GetUser(db *sql.DB, username string) (*models.User, error) {
+func GetUser(db *sql.DB, username string) (*User, error) {
     query := "SELECT id, username, department, tiles_placed FROM user WHERE username = ?"
-    var user models.User
+    var user User
 
     err := db.QueryRow(query, username).Scan(&user.Id, &user.Username, &user.Department, &user.TilesPlaced)
     if err != nil {
         if err == sql.ErrNoRows {
             return nil, fmt.Errorf("no user found with username: %s", username)
-        }
-        return nil, err
-    }
-
-    return &user, nil
-}
-
-func GetUserWithUID(db *sql.DB, id int) (*models.User, error) {
-    query := "SELECT id, username, department, tiles_placed FROM user WHERE id = ?"
-    var user models.User
-
-    err := db.QueryRow(query, id).Scan(&user.Id, &user.Username, &user.Department, &user.TilesPlaced)
-    if err != nil {
-        if err == sql.ErrNoRows {
-            return nil, fmt.Errorf("no user found with id: %d", id)
         }
         return nil, err
     }
