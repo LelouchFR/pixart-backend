@@ -2,6 +2,8 @@ package websocket
 
 import (
 	"encoding/json"
+
+	"github.com/LelouchFR/pixart-backend/internal/manager"
 )
 
 type Event struct {
@@ -15,7 +17,7 @@ const (
     EventSendPixel = "send_pixel"
 )
 
-type SendMessageEvent struct {
-    Message string `json:"message"`
+type SendPixelEvent struct {
+    Pixel manager.Pixel `json:"pixel"`
     From string `json:"from"`
 }

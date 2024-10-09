@@ -20,6 +20,7 @@ func main() {
     }
     defer db.Close()
 
+    // initialize canvas in db
     err = manager.CreateCanvas(db, 100, 100) // does not delete existing placed pixels
     if err != nil {
         log.Fatal(err)
