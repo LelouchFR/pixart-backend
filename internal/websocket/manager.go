@@ -151,6 +151,8 @@ func checkOrigin(r *http.Request) bool {
         return true
     case "https://localhost:8080":
         return true
+    case "http://localhost:5173":
+        return true
     default:
         return false
     }

@@ -47,8 +47,9 @@ func SetupRoutes(db *sql.DB) {
         }
         username := r.URL.Query().Get("username")
 
+        user := manager.NewUser(id, username, department)
 
-        err = manager.CreateUser(db, id, username, department)
+        err = user.CreateUser(db) // since user can't be ""
         if username == "" || err != nil {
             http.Error(w, fmt.Sprintf("Error Creating user: %v", err), http.StatusInternalServerError)
             return
@@ -59,19 +60,18 @@ func SetupRoutes(db *sql.DB) {
     })
 
     http.HandleFunc("/delete", func(w http.ResponseWriter, r *http.Request) {
-        id, err := strconv.Atoi(r.URL.Query().Get("id"))
+        user, err := manager.GetUser(db, r.URL.Query().Get("username"))
         if err != nil {
-            http.Error(w, "Error: id is not a number or is missing", http.StatusBadRequest)
+            http.Error(w, "Error: username is missing or nil", http.StatusBadRequest)
             return
         }
-        username := r.URL.Query().Get("username")
 
-        err = manager.DeleteUser(db, id, username)
-        if username == "" || err != nil {
+        err = user.DeleteUser(db)
+        if user.Username == "" || err != nil {
             http.Error(w, fmt.Sprintf("Error Deleting user: %v", err), http.StatusInternalServerError)
             return
         }
 
-        fmt.Printf("User %s has been deleted successfully\n", username)
+        fmt.Printf("User %s has been deleted successfully\n", user.Username)
     })
 }
