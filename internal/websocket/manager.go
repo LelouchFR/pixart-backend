@@ -7,9 +7,12 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"database/sql"
 	"sync"
 	"time"
 
+	"github.com/LelouchFR/pixart-backend/internal/manager"
+	"github.com/LelouchFR/pixart-backend/internal/utils"
 	"github.com/gorilla/websocket"
 )
 
@@ -89,19 +92,34 @@ func (m *Manager) ServeWS(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Manager) LoginHandler(w http.ResponseWriter, r *http.Request) {
+    HandleCORS(w, r)
     type userLoginRequest struct {
         Username string `json:"username"`
         Password string `json:"password"`
     }
 
-    var req userLoginRequest
+    var req userLoginRequest // given from the frontend side
 
     if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
         http.Error(w, err.Error(), http.StatusBadRequest)
         return
     }
 
-    if req.Username == "xxx" && req.Password == "xxx" { // TODO: add db info instead of hard coded
+    db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(127.0.0.1:3306)/pixart?parseTime=true", utils.GetEnvVar("MYSQLUSER"), utils.GetEnvVar("MYSQLPASSWD")))
+    if err != nil {
+        log.Fatal(err)
+    }
+    defer db.Close()
+
+    user, err := manager.GetUser(db, req.Username) // from the database side
+    if err != nil {
+        log.Fatal(err)
+    } else {
+        fmt.Println(user.Username, user.Password)
+    }
+
+    // check if user and password are in the database and are equal
+    if req.Username == user.Username && req.Password == user.Password {
         type response struct {
             OTP string `json:"otp"`
         }
@@ -156,4 +174,11 @@ func checkOrigin(r *http.Request) bool {
     default:
         return false
     }
+}
+
+func HandleCORS(w http.ResponseWriter, _ *http.Request) {
+    w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
+    w.Header().Set("Access-Control-Allow-Methods", "*")
+    w.Header().Set("Access-Control-Allow-Headers", "*")
+    w.WriteHeader(http.StatusOK)
 }

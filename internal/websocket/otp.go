@@ -2,6 +2,7 @@ package websocket
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"github.com/google/uuid"
@@ -33,7 +34,8 @@ func (rm RetentionMap) NewOTP() OTP {
 }
 
 func (rm RetentionMap) VerifyOTP(otp string) bool {
-    if _, ok := rm[otp]; ok {
+    if _, ok := rm[otp]; !ok {
+        fmt.Println(rm)
         return false
     }
     delete(rm, otp)
