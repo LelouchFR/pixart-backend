@@ -10,14 +10,16 @@ import (
 type User struct {
     Id int `json:"id"`
     Username string `json:"username"`
+    Password string `json:"password"`
     Department int `json:"department"`
     TilesPlaced int `json:"tiles_placed"`
 }
 
-func NewUser(id int, username string, department int) *User {
+func NewUser(id int, username string, password string, department int) *User {
     usr := &User{
         Id: id,
         Username: username,
+        Password: password,
         Department: department,
         TilesPlaced: 0,
     }
@@ -26,8 +28,8 @@ func NewUser(id int, username string, department int) *User {
 }
 
 func (usr *User) CreateUser(db *sql.DB) error {
-    query := "INSERT INTO user VALUES (?, ?, ?, 0)"
-    _, err := db.Exec(query, usr.Id, usr.Username, usr.Department)
+    query := "INSERT INTO user VALUES (?, ?, ?, ?, 0)"
+    _, err := db.Exec(query, usr.Id, usr.Username, usr.Password, usr.Department)
     if err != nil {
         return err
     }
@@ -70,10 +72,10 @@ func (usr *User) updateUserTilesPlaced(db *sql.DB) error {
 }
 
 func GetUser(db *sql.DB, username string) (*User, error) {
-    query := "SELECT id, username, department, tiles_placed FROM user WHERE username = ?"
+    query := "SELECT id, username, password, department, tiles_placed FROM user WHERE username = ?"
     var user User
 
-    err := db.QueryRow(query, username).Scan(&user.Id, &user.Username, &user.Department, &user.TilesPlaced)
+    err := db.QueryRow(query, username).Scan(&user.Id, &user.Username, &user.Password, &user.Department, &user.TilesPlaced)
     if err != nil {
         if err == sql.ErrNoRows {
             return nil, fmt.Errorf("no user found with username: %s", username)
