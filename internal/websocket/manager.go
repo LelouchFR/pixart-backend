@@ -46,10 +46,59 @@ func NewManager(ctx context.Context) *Manager {
 
 func (m *Manager) setupEventHandlers() {
     m.handlers[EventSendPixel] = SendPixel
+    m.handlers[EventGetCanvas] = GetCanvas
 }
 
 func SendPixel(even Event, c *Client) error {
-    fmt.Println(even)
+    db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(127.0.0.1:3306)/pixart?parseTime=true", utils.GetEnvVar("MYSQLUSER"), utils.GetEnvVar("MYSQLPASSWD")))
+    if err != nil {
+        log.Fatal(err)
+    }
+    defer db.Close()
+
+    var send_pixel SendPixelEvent
+    err = json.Unmarshal(even.Payload, &send_pixel)
+    if err != nil {
+        return err
+    }
+
+    user, err := manager.GetUser(db, send_pixel.From)
+    if err != nil {
+        return err
+    }
+
+    pixel := manager.NewPixel(send_pixel.Pixel.X, send_pixel.Pixel.Y, send_pixel.Pixel.Color, user.Id, fmt.Sprintf("%v", time.Now()))
+    err = pixel.UpdatePixel(db)
+    if err != nil {
+        return err
+    }
+    
+    return nil
+}
+
+func GetCanvas(even Event, c *Client) error {
+    db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(127.0.0.1:3306)/pixart?parseTime=true", utils.GetEnvVar("MYSQLUSER"), utils.GetEnvVar("MYSQLPASSWD")))
+    if err != nil {
+        log.Fatal(err)
+    }
+    defer db.Close()
+
+    canvas, err := manager.GetCanvas(db, 100, 100)
+    if err != nil {
+        return err
+    }
+
+    canvasJSON, err := json.Marshal(canvas)
+    if err != nil {
+        return err
+    }
+
+    event := &Event{
+        Type: EventGetCanvas,
+        Payload: json.RawMessage(canvasJSON),
+    }
+
+    c.egress <- *event
     return nil
 }
 

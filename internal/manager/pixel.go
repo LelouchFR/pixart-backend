@@ -1,6 +1,7 @@
 package manager
 
 import (
+    "math/rand"
 	"database/sql"
 	"fmt"
 	"time"
@@ -26,7 +27,7 @@ func NewPixel(x int, y int, color int, uid int, created_at string) *Pixel {
     return px
 }
 
-func (px *Pixel) createPixel(db *sql.DB) error {
+func (px *Pixel) CreatePixel(db *sql.DB) error {
     query := "INSERT INTO pixel (x, y, color, user_id, created_at) VALUES (?, ?, ?, ?, ?)"
     _, err := db.Exec(query, px.X, px.Y, px.Color, px.UserID, px.CreatedAt)
     if err != nil {
@@ -36,14 +37,14 @@ func (px *Pixel) createPixel(db *sql.DB) error {
     return nil
 }
 
-func (px *Pixel) updatePixel(db *sql.DB, color int, username string, created_at time.Time) error {
-    query := "UPDATE SET color = ?, username = ?, created_at = ? WHERE  x = ? AND y = ?"
-    _, err := db.Exec(query, color, username, created_at, px.X, px.Y)
+func (px *Pixel) UpdatePixel(db *sql.DB) error {
+    query := "UPDATE pixel SET color = ?, user_id = ?, created_at = ? WHERE x = ? AND y = ?"
+    _, err := db.Exec(query, px.Color, px.UserID, px.CreatedAt, px.X, px.Y)
     if err != nil {
         return err
     }
     
-    user, err := GetUser(db, username)
+    user, err := GetUserWithUID(db, px.UserID)
     if err != nil {
         return err
     }
@@ -68,12 +69,15 @@ func GetPixel(db *sql.DB, x int, y int) (*Pixel, error) {
 }
 
 func CreateCanvas(db *sql.DB, width int, height int) error {
+    source := rand.NewSource(time.Now().UnixNano())
+    rng := rand.New(source)
     for x := 0; x <= width; x++ {
         for y := 0; y <= height; y++ {
             _, err := GetPixel(db, x, y)
             if err != nil {
-                pixel := NewPixel(x, y, 0, 0, fmt.Sprintf("%v", time.Now()))
-                err := pixel.createPixel(db)
+                // random color for now, just to check if it works well on the front
+                pixel := NewPixel(x, y, rng.Intn(6), 0, fmt.Sprintf("%v", time.Now()))
+                err := pixel.CreatePixel(db)
                 if err != nil {
                     return err
                 }
@@ -82,4 +86,18 @@ func CreateCanvas(db *sql.DB, width int, height int) error {
     }
 
     return nil
+}
+
+func GetCanvas(db *sql.DB, width int, height int) ([]*Pixel, error) {
+    res := make([]*Pixel, width * height)
+    for x := 0; x < width; x++ {
+        for y := 0; y < height; y++ {
+            pixel, err := GetPixel(db, x, y)
+            if err != nil {
+                return nil, err
+            }
+            res[y * width + x] = pixel
+        }
+    }
+    return res, nil
 }
