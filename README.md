@@ -3,7 +3,7 @@
 ## Table of contents
 
 - [Installation](#Installation)
-- [File Structure](#File Structure)
+- [File Structure](#File_Structure)
 - [Launch](#Launch)
 
 ## Installation
@@ -84,14 +84,17 @@ pixart-backend
 │   ├── api/                    # API handlers and routes
 │   │   ├── auth.go             # Handles user authentication (login, register)
 │   │   └── routes.go           # Define API routes
-│   ├── models/                 # Database models
-│   │   ├── pixel.go            # Pixel model (for SQL table)
-│   │   ├── user.go             # User model (for SQL table)
 │   ├── manager/                # SQL queries and DB access layer
 │   │   ├── pixel.go            # Handles SQL queries for pixels
 │   │   └── user.go             # Handles SQL queries for users
-│   └── utils/                  # Utility functions (helpers)
-│       └── env.go              # Load environment variables
+│   ├── utils/                  # Utility functions (helpers)
+│   │    ├── env.go             # Load environment variables
+│   │    └── time.go            # Change string to Time.Duration
+│   └── websocket/              # Folder that has everything related to Websockets
+│       ├── client.go           # Create clients and write messages on the websocket connection
+│       ├── events.go           # List of events and structs of the websocket messages
+│       ├── manager.go          # Handles CORS and connections to the websocket
+│       └── otp.go              # One Time Password creator for security for the websocket
 ├── migrations/                 # Database migrations folder (SQL scripts)
 │   ├── create_user_table.sql
 │   └── create_pixel_table.sql
