@@ -25,6 +25,7 @@ func main() {
     if err != nil {
         log.Fatal(err)
     }
+    fmt.Println("Finished creating/updating the canvas")
 
     // setup routes
     api.SetupRoutes(db)
