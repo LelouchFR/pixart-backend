@@ -9,6 +9,8 @@ import (
 type MySQL struct {
     User string
     Password string
+    Database string
+    TestDatabase string
 }
 
 type EnvFile struct {
@@ -25,6 +27,8 @@ func NewEnvFile(file string) *EnvFile {
         MySQL: &MySQL {
             User: os.Getenv("MYSQLUSER"),
             Password: os.Getenv("MYSQLPASSWD"),
+            Database: os.Getenv("MYSQLDB"),
+            TestDatabase: os.Getenv("MYSQLTDB"),
         },
     }
 
