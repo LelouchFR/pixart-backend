@@ -5,6 +5,7 @@
 - [Installation](#Installation)
 - [File Structure](#File_Structure)
 - [Launch](#Launch)
+- [Code Documentation](#Documentation)
 
 ## Installation
 
@@ -109,3 +110,7 @@ pixart-backend
 After having installed all the dependencies, you can simply run `make run` to run directly the backend
 
 If you don't have `make`, you can do `go run cmd/server/main.go`. make sure you have mysql running, else it will not run.
+
+## Code Documentation
+
+You can find a very descriptive documentation about every function and it's way of working [here](./.github/DOCUMENTATION.md)

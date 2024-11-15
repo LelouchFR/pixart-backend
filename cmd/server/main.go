@@ -11,10 +11,10 @@ import (
 	"github.com/LelouchFR/pixart-backend/internal/utils"
 )
 
-
 func main() {
+    env := utils.NewEnvFile(".env")
     // connect to the database
-    db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(127.0.0.1:3306)/pixart?parseTime=true", utils.GetEnvVar("MYSQLUSER"), utils.GetEnvVar("MYSQLPASSWD")))
+    db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(127.0.0.1:3306)/pixart?parseTime=true", env.MySQL.User, env.MySQL.Password))
     if err != nil {
         log.Fatal(err)
     }
