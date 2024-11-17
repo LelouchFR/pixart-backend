@@ -11,10 +11,10 @@ import (
 	"github.com/LelouchFR/pixart-backend/internal/utils"
 )
 
-
 func main() {
+    env := utils.NewEnvFile(".env")
     // connect to the database
-    db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(127.0.0.1:3306)/pixart?parseTime=true", utils.GetEnvVar("MYSQLUSER"), utils.GetEnvVar("MYSQLPASSWD")))
+    db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(127.0.0.1:3306)/%s?parseTime=true", env.MySQL.User, env.MySQL.Password, env.MySQL.Database))
     if err != nil {
         log.Fatal(err)
     }
@@ -32,5 +32,7 @@ func main() {
 
     // mysql server on port 3306
     // backend on port 8080
+    // frontend on port 5173
+    fmt.Println("Opening Backend on port 8080 (https://localhost:8080/)")
     log.Fatal(http.ListenAndServeTLS(":8080", "server.crt", "server.key", nil))
 }
