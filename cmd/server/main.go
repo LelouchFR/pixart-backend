@@ -32,5 +32,7 @@ func main() {
 
     // mysql server on port 3306
     // backend on port 8080
+    // frontend on port 5173
+    fmt.Println("Opening Backend on port 8080 (https://localhost:8080/)")
     log.Fatal(http.ListenAndServeTLS(":8080", "server.crt", "server.key", nil))
 }

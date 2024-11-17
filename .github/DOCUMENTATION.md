@@ -275,10 +275,12 @@ env := NewEnvFile(".env")
 
 the structure of the environment file is:
 
-|     Go Value     |   Type   |
-|------------------|----------|
-|   `MySQL.User`   | `string` |
-| `MySQL.Password` | `string` |
+|       Go Value       |   Type   |
+|----------------------|----------|
+|     `MySQL.User`     | `string` |
+|   `MySQL.Password`   | `string` |
+|   `MySQL.Database`   | `string` |
+| `MySQL.TestDatabase` | `string` |
 
 
 example:
@@ -286,7 +288,7 @@ example:
 ```go
 env := NewEnvFile(".env")
 
-db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(127.0.0.1:3306)/pixart?parseTime=true", env.MySQL.User, env.MySQL.Password))
+db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(127.0.0.1:3306)/%s?parseTime=true", env.MySQL.User, env.MySQL.Password, env.MySQL.Database))
 if err != nil {
     return err
 }
