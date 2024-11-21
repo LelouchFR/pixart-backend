@@ -16,7 +16,7 @@ import (
 4. Delete user from the Database
 */
 func TestUser(t *testing.T) {
-    env, err := utils.NewEnvFile("/home/lelouch/Documents/code/golang/pixart-backend/.env")
+    env, err := utils.NewEnvFile("../../.github/.env_example")
     if err != nil {
         t.Errorf("Normal case failed: expected nil, instead got '%s'", err)
     }
