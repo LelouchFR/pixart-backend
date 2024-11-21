@@ -18,7 +18,7 @@ import (
 5. Update the 10x10 canvas to 15x15 into the Database
 */
 func TestPixel(t *testing.T) {
-    env, err := utils.NewEnvFile("/home/lelouch/Documents/code/golang/pixart-backend/.env")
+    env, err := utils.NewEnvFile("../../.github/.env_example")
     if err != nil {
         t.Errorf("Normal case failed: expected nil, instead got '%s'", err)
     }
