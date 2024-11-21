@@ -1,7 +1,6 @@
 package utils
 
 import (
-    "log"
     "os"
 	"github.com/joho/godotenv"
 )
@@ -17,10 +16,10 @@ type EnvFile struct {
     MySQL *MySQL
 }
 
-func NewEnvFile(file string) *EnvFile {
+func NewEnvFile(file string) (*EnvFile, error) {
     err := godotenv.Load(file)
     if err != nil {
-        log.Fatal("Error loading .env file")
+        return nil, err
     }
 
     env := &EnvFile{
@@ -32,5 +31,5 @@ func NewEnvFile(file string) *EnvFile {
         },
     }
 
-    return env
+    return env, nil
 }

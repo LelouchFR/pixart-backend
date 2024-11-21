@@ -50,7 +50,11 @@ func (m *Manager) setupEventHandlers() {
 }
 
 func SendPixel(even Event, c *Client) error {
-    env := utils.NewEnvFile(".env")
+    env, err := utils.NewEnvFile(".env")
+    if err != nil {
+        log.Fatal(err)
+    }
+
     db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(127.0.0.1:3306)/%s?parseTime=true", env.MySQL.User, env.MySQL.Password, env.MySQL.Database))
     if err != nil {
         log.Fatal(err)
@@ -78,7 +82,11 @@ func SendPixel(even Event, c *Client) error {
 }
 
 func GetCanvas(even Event, c *Client) error {
-    env := utils.NewEnvFile(".env")
+    env, err := utils.NewEnvFile(".env")
+    if err != nil {
+        log.Fatal(err)
+    }
+
     db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(127.0.0.1:3306)/%s?parseTime=true", env.MySQL.User, env.MySQL.Password, env.MySQL.Database))
     if err != nil {
         log.Fatal(err)
@@ -156,7 +164,11 @@ func (m *Manager) LoginHandler(w http.ResponseWriter, r *http.Request) {
         return
     }
 
-    env := utils.NewEnvFile(".env")
+    env, err := utils.NewEnvFile(".env")
+    if err != nil {
+        log.Fatal(err)
+    }
+
     db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(127.0.0.1:3306)/%s?parseTime=true", env.MySQL.User, env.MySQL.Password, env.MySQL.Database))
     if err != nil {
         log.Fatal(err)
