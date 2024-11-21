@@ -20,11 +20,9 @@ jobs:
     - name: Start MySQL
       run: |
         sudo /etc/init.d/mysql start
-        mysql -e "CREATE DATABASE IF NOT EXISTS $MYSQLTDB;" -u root -proot
-        mysql -e "CREATE TABLE IF NOT EXISTS `pixart_test`.`pixel` (x INT NOT NULL, y INT NOT NULL, color INT, user_id INT, created_at VARCHAR(100), PRIMARY KEY(x, y));" -u root -proot
-        mysql -e "CREATE TABLE IF NOT EXISTS `pixart_test`.`user` (id INT AUTO_INCREMENT, username VARCHAR(100) UNIQUE, password VARCHAR(100), department INT, tiles_placed INT, PRIMARY KEY(id));" -u root -proot
-        mysql -u root -proot pixart_test
-        mysql -u root -proot pixart_test
+        mysql -e "CREATE DATABASE IF NOT EXISTS pixart_test;" -u root -proot
+        mysql -e "CREATE TABLE IF NOT EXISTS pixart_test.pixel (x INT NOT NULL, y INT NOT NULL, color INT, user_id INT, created_at VARCHAR(100), PRIMARY KEY(x, y));" -u root -proot
+        mysql -e "CREATE TABLE IF NOT EXISTS pixart_test.user (id INT AUTO_INCREMENT, username VARCHAR(100) UNIQUE, password VARCHAR(100), department INT, tiles_placed INT, PRIMARY KEY(id));" -u root -proot
 
     - name: Build
       run: go build cmd/server/main.go
