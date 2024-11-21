@@ -10,11 +10,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
-    env:
-      MYSQLUSER: root
-      MYSQLPASSWD: root
-      MYSQLTDB: pixart_test
-
     steps:
     - uses: actions/checkout@v4
     - name: Set up Go
@@ -25,9 +20,9 @@ jobs:
     - name: Start MySQL
       run: |
         sudo /etc/init.d/mysql start
-        mysql -e "CREATE DATABASE IF NOT EXISTS $MYSQLTDB;" -u $MYSQLUSER -p $MYSQLPASSWD
-        mysql -u $MYSQLUSER -p -h localhost < migrations/create_user_table_unit_tests.sql
-        mysql -u $MYSQLUSER -p -h localhost < migrations/create_pixel_table_unit_tests.sql
+        mysql -e "CREATE DATABASE IF NOT EXISTS $MYSQLTDB;" -u root -proot
+        mysql -u root -proot pixart_test < migrations/create_user_table_unit_tests.sql
+        mysql -u root -proot pixart_test < migrations/create_pixel_table_unit_tests.sql
 
     - name: Build
       run: go build cmd/server/main.go
