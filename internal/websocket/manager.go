@@ -177,7 +177,7 @@ func (m *Manager) LoginHandler(w http.ResponseWriter, r *http.Request) {
 
     user, err := manager.GetUser(db, req.Username) // from the database side
     if err != nil {
-        log.Fatal(err)
+        fmt.Println(err)
     } else {
         fmt.Println(user.Username, user.Password)
     }
@@ -226,18 +226,15 @@ func (m *Manager) removeClient(client *Client) {
 }
 
 func checkOrigin(r *http.Request) bool {
-    origin := r.Header.Get("Origin")
-
-    switch origin {
-    case "http://localhost:8080":
-        return true
-    case "https://localhost:8080":
-        return true
-    case "http://localhost:5173":
-        return true
-    default:
-        return false
+    allowedOrigins := map[string]bool {
+        "http://localhost:8080": true,
+        "https://localhost:8080": true,
+        "http://localhost:5173": true,
+        "http://192.168.1.27:5173": true,
     }
+
+    origin := r.Header.Get("Origin")
+    return allowedOrigins[origin]
 }
 
 func HandleCORS(w http.ResponseWriter, _ *http.Request) {
