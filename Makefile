@@ -18,7 +18,11 @@ compile:
 	GOOS=windows GOARCH=386 go build -o bin/backend-windows-386 $(MainFile)
 	echo "Everything compiled correctly"
 
+test:
+	@echo "Running unit tests..."
+	go test ./... -cover -v
+
 dump:
 	sudo systemctl stop mysqld.service
 
-all: setup build run
+all: setup run dump

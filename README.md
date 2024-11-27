@@ -83,7 +83,6 @@ pixart-backend
 │       └── main.go             # Main Go file to start the backend server
 ├── internal/
 │   ├── api/                    # API handlers and routes
-│   │   ├── auth.go             # Handles user authentication (login, register)
 │   │   └── routes.go           # Define API routes
 │   ├── manager/                # SQL queries and DB access layer
 │   │   ├── pixel.go            # Handles SQL queries for pixels
