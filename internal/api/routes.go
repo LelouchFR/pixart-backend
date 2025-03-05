@@ -18,18 +18,16 @@ func SetupRoutes(db *sql.DB) {
     http.HandleFunc("/ws", wsmanager.ServeWS)
     http.HandleFunc("/login", wsmanager.LoginHandler)
     // How to secure route for account creation ?
-    // TODO: getting always
-    // Error trying to execute database query
     http.HandleFunc("/create", func(w http.ResponseWriter, r *http.Request) {
         websocket.HandleCORS(w, r)
-        var id int
-        err := db.QueryRow("SELECT MAX(id) FROM user;").Scan(&id)
-        fmt.Println(err)
+        var id *int
+        err := db.QueryRow("SELECT COALESCE(MAX(id), 0) FROM user;").Scan(&id)
         if err != nil {
+            *id = 0
             http.Error(w, "Error trying to execute database query", http.StatusBadRequest)
             return
         }
-        id++
+        *id++
 
         department, err := strconv.Atoi(r.URL.Query().Get("department"))
         if err != nil {
@@ -49,7 +47,7 @@ func SetupRoutes(db *sql.DB) {
             return
         }
 
-        newUser := manager.NewUser(id, username, password, department)
+        newUser := manager.NewUser(*id, username, password, department)
         err = newUser.CreateUser(db)
         if err != nil {
             http.Error(w, fmt.Sprintf("Error Creating user: %v", err), http.StatusInternalServerError)

@@ -1,7 +1,6 @@
 package manager
 
 import (
-    "math/rand"
 	"database/sql"
 	"fmt"
 	"time"
@@ -69,14 +68,11 @@ func GetPixel(db *sql.DB, x int, y int) (*Pixel, error) {
 }
 
 func CreateCanvas(db *sql.DB, width int, height int) error {
-    source := rand.NewSource(time.Now().UnixNano())
-    rng := rand.New(source)
     for x := 0; x <= width; x++ {
         for y := 0; y <= height; y++ {
             _, err := GetPixel(db, x, y)
             if err != nil {
-                // random color for now, just to check if it works well on the front
-                pixel := NewPixel(x, y, rng.Intn(6), 0, fmt.Sprintf("%v", time.Now()))
+                pixel := NewPixel(x, y, 9, 0, fmt.Sprintf("%v", time.Now()))
                 err := pixel.CreatePixel(db)
                 if err != nil {
                     return err

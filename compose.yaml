@@ -1,0 +1,31 @@
+version: "3.8"
+
+services:
+  mysql:
+    build:
+      context: ./migrations
+      dockerfile: Dockerfile
+    container_name: mysql_container
+    restart: always
+    env_file: .env
+    ports:
+      - "3306:3306"
+    networks:
+      - pixart_network
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pixart_backend
+    restart: always
+    env_file: .env
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysql
+    networks:
+      - pixart_network
+
+networks:
+  pixart_network:

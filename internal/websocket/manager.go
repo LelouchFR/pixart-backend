@@ -178,8 +178,6 @@ func (m *Manager) LoginHandler(w http.ResponseWriter, r *http.Request) {
     user, err := manager.GetUser(db, req.Username) // from the database side
     if err != nil {
         fmt.Println(err)
-    } else {
-        fmt.Println(user.Username, user.Password)
     }
 
     // check if user and password are in the database and are equal
@@ -230,6 +228,7 @@ func checkOrigin(r *http.Request) bool {
         "http://localhost:8080": true,
         "https://localhost:8080": true,
         "http://localhost:5173": true,
+        "http://localhost:4173": true,
         "http://192.168.1.27:5173": true,
     }
 
@@ -237,9 +236,17 @@ func checkOrigin(r *http.Request) bool {
     return allowedOrigins[origin]
 }
 
-func HandleCORS(w http.ResponseWriter, _ *http.Request) {
-    w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
+func HandleCORS(w http.ResponseWriter, r *http.Request) {
+    origin := r.Header.Get("Origin")
+
+    if checkOrigin(r) {
+        w.Header().Set("Access-Control-Allow-Origin", origin)
+    } else {
+        w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
+    }
+
     w.Header().Set("Access-Control-Allow-Methods", "*")
     w.Header().Set("Access-Control-Allow-Headers", "*")
+
     w.WriteHeader(http.StatusOK)
 }
