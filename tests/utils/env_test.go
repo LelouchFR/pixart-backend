@@ -18,7 +18,7 @@ func TestEnvFile(t *testing.T) {
     t.Run("NilEnvFile", func(t *testing.T) {
         envFiles[0], err = utils.NewEnvFile(".env")
         if envFiles[0] != nil {
-            t.Errorf("Normal case failed: expected nil, instead got '%s'", envFiles[0].MySQL)
+            t.Errorf("Normal case failed: expected nil, instead got '%v'", envFiles[0].MySQL)
         }
     })
 
@@ -29,7 +29,7 @@ func TestEnvFile(t *testing.T) {
         }
 
         if envFiles[1].MySQL == nil {
-            t.Errorf("Normal case failed: expected &{root root pixart pixart_test} (values from .github/.env_example), instead got '%s'", envFiles[1].MySQL)
+            t.Errorf("Normal case failed: expected &{root pixart pixart_test root root localhost 3306} (values from .github/.env_example), instead got '%v'", envFiles[1].MySQL)
         }
     })
 }

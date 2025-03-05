@@ -17,7 +17,6 @@ compile:
 	echo "Everything compiled correctly"
 
 test:
-	docker compose up -d mysql
 	@echo "Running unit tests..."
 	go test ./... -cover -v
 
