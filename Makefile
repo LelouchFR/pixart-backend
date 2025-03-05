@@ -1,13 +1,11 @@
+.DEFAULT_GOAL := all
+
 MainFile=cmd/server/main.go
 
-setup:
-	sudo systemctl start mysqld.service
+all: start test run
 
-build:
-	go build -o bin/backend $(MainFile)
-
-run:
-	go run $(MainFile)
+start:
+	sudo systemctl start docker
 
 compile:
 	echo "Compiling backend for FreeBSD"
@@ -18,7 +16,17 @@ compile:
 	GOOS=windows GOARCH=386 go build -o bin/backend-windows-386 $(MainFile)
 	echo "Everything compiled correctly"
 
-dump:
-	sudo systemctl stop mysqld.service
+test:
+	@echo "Running unit tests..."
+	go test ./... -cover -v
 
-all: setup build run
+run:
+	docker compose up -d --build
+	docker compose logs -f
+
+stop:
+	docker compose down -v
+
+stop_services:
+	sudo systemctl stop docker.socker
+	sudo systemctl stop docker

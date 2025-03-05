@@ -12,9 +12,12 @@ import (
 )
 
 func main() {
-    env := utils.NewEnvFile(".env")
+    env, err := utils.NewEnvFile(".env")
+    if err != nil {
+        log.Fatal(err)
+    }
     // connect to the database
-    db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(127.0.0.1:3306)/%s?parseTime=true", env.MySQL.User, env.MySQL.Password, env.MySQL.Database))
+    db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?parseTime=true", env.MySQL.User, env.MySQL.Password, env.MySQL.Host, env.MySQL.Port, env.MySQL.Database))
     if err != nil {
         log.Fatal(err)
     }
