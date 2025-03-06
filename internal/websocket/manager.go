@@ -55,7 +55,7 @@ func SendPixel(even Event, c *Client) error {
         log.Fatal(err)
     }
 
-    db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(127.0.0.1:3306)/%s?parseTime=true", env.MySQL.User, env.MySQL.Password, env.MySQL.Database))
+    db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?parseTime=true", env.MySQL.User, env.MySQL.Password, env.MySQL.Host, env.MySQL.Port, env.MySQL.Database))
     if err != nil {
         log.Fatal(err)
     }
@@ -72,7 +72,12 @@ func SendPixel(even Event, c *Client) error {
         return err
     }
 
-    pixel := manager.NewPixel(send_pixel.Pixel.X, send_pixel.Pixel.Y, send_pixel.Pixel.Color, user.Id, fmt.Sprintf("%v", time.Now()))
+    pixel_edit_count, err := manager.GetPixel(db, send_pixel.Pixel.X, send_pixel.Pixel.Y)
+    if err != nil {
+        return err
+    }
+
+    pixel := manager.NewPixel(send_pixel.Pixel.X, send_pixel.Pixel.Y, send_pixel.Pixel.Color, user.Id, pixel_edit_count.EditCount + 1, fmt.Sprintf("%v", time.Now()))
     err = pixel.UpdatePixel(db)
     if err != nil {
         return err
@@ -87,7 +92,7 @@ func GetCanvas(even Event, c *Client) error {
         log.Fatal(err)
     }
 
-    db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(127.0.0.1:3306)/%s?parseTime=true", env.MySQL.User, env.MySQL.Password, env.MySQL.Database))
+    db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?parseTime=true", env.MySQL.User, env.MySQL.Password, env.MySQL.Host, env.MySQL.Port, env.MySQL.Database))
     if err != nil {
         log.Fatal(err)
     }
@@ -151,7 +156,6 @@ func (m *Manager) ServeWS(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Manager) LoginHandler(w http.ResponseWriter, r *http.Request) {
-    HandleCORS(w, r)
     type userLoginRequest struct {
         Username string `json:"username"`
         Password string `json:"password"`
@@ -169,7 +173,7 @@ func (m *Manager) LoginHandler(w http.ResponseWriter, r *http.Request) {
         log.Fatal(err)
     }
 
-    db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(127.0.0.1:3306)/%s?parseTime=true", env.MySQL.User, env.MySQL.Password, env.MySQL.Database))
+    db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?parseTime=true", env.MySQL.User, env.MySQL.Password, env.MySQL.Host, env.MySQL.Port, env.MySQL.Database))
     if err != nil {
         log.Fatal(err)
     }
@@ -228,25 +232,11 @@ func checkOrigin(r *http.Request) bool {
         "http://localhost:8080": true,
         "https://localhost:8080": true,
         "http://localhost:5173": true,
-        "http://localhost:4173": true,
         "http://192.168.1.27:5173": true,
+        "http://localhost:4173": true,
+        "http://192.168.1.27:4173": true,
     }
 
     origin := r.Header.Get("Origin")
     return allowedOrigins[origin]
-}
-
-func HandleCORS(w http.ResponseWriter, r *http.Request) {
-    origin := r.Header.Get("Origin")
-
-    if checkOrigin(r) {
-        w.Header().Set("Access-Control-Allow-Origin", origin)
-    } else {
-        w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
-    }
-
-    w.Header().Set("Access-Control-Allow-Methods", "*")
-    w.Header().Set("Access-Control-Allow-Headers", "*")
-
-    w.WriteHeader(http.StatusOK)
 }

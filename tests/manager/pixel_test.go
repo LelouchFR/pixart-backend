@@ -23,7 +23,7 @@ func TestPixel(t *testing.T) {
         t.Errorf("Normal case failed: expected nil, instead got '%s'", err)
     }
 
-    db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(127.0.0.1:3306)/%s?parseTime=true", env.MySQL.User, env.MySQL.Password, env.MySQL.TestDatabase))
+    db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?parseTime=true", env.MySQL.User, env.MySQL.Password, env.MySQL.Host, env.MySQL.Port, env.MySQL.TestDatabase))
     if err != nil {
         t.Errorf("Normal case failed: expected nil, instead got '%s'", err)
     }
@@ -46,7 +46,7 @@ func TestPixel(t *testing.T) {
     }
 
     t.Run("CreatePixelIntoDB", func(t *testing.T) {
-        pixel := manager.NewPixel(0, 0, 1, 1, fmt.Sprintf("%s", time.Now()))
+        pixel := manager.NewPixel(0, 0, 1, 1, 0, fmt.Sprintf("%s", time.Now()))
 
         err = pixel.CreatePixel(db)
         if err != nil {
@@ -55,7 +55,7 @@ func TestPixel(t *testing.T) {
     })
 
     t.Run("UpdatePixelIntoDB", func(t *testing.T) {
-        pixel := manager.NewPixel(0, 0, 2, 1, fmt.Sprintf("%s", time.Now()))
+        pixel := manager.NewPixel(0, 0, 2, 1, 1, fmt.Sprintf("%s", time.Now()))
 
         err = pixel.UpdatePixel(db)
         if err != nil {
@@ -69,7 +69,7 @@ func TestPixel(t *testing.T) {
             t.Errorf("Normal case failed: expected nil, instead got '%s'", err)
         } 
 
-        assertPixel := manager.NewPixel(0, 0, 2, 1, pixel.CreatedAt)
+        assertPixel := manager.NewPixel(0, 0, 2, 1, 1, pixel.CreatedAt)
         if *pixel != *assertPixel {
             t.Errorf("Normal case failed: expected nil, instead got '%s'", err)
         }

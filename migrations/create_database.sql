@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS `pixart`.`pixel` (
     y INT NOT NULL,
     color INT,
     user_id INT,
+    edit_count INT,
     created_at VARCHAR(100),
     PRIMARY KEY(x, y)
 );
