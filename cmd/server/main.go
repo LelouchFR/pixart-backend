@@ -9,6 +9,7 @@ import (
 	"github.com/LelouchFR/pixart-backend/internal/api"
 	"github.com/LelouchFR/pixart-backend/internal/manager"
 	"github.com/LelouchFR/pixart-backend/internal/utils"
+    "github.com/rs/cors"
 )
 
 func main() {
@@ -33,9 +34,17 @@ func main() {
     // setup routes
     api.SetupRoutes(db)
 
+    c := cors.New(cors.Options{
+        AllowedOrigins: []string{"*"},
+        AllowedMethods: []string{"GET", "POST", "PUT", "DELETE"},
+        AllowedHeaders: []string{"*"},
+        AllowCredentials: true,
+    })
+
+    handler := c.Handler(http.DefaultServeMux)
     // mysql server on port 3306
     // backend on port 8080
     // frontend on port 5173
     fmt.Println("Opening Backend on port 8080 (https://localhost:8080/)")
-    log.Fatal(http.ListenAndServeTLS(":8080", "server.crt", "server.key", nil))
+    log.Fatal(http.ListenAndServeTLS(":8080", "server.crt", "server.key", handler))
 }

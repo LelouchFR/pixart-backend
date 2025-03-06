@@ -19,7 +19,6 @@ func SetupRoutes(db *sql.DB) {
     http.HandleFunc("/login", wsmanager.LoginHandler)
     // How to secure route for account creation ?
     http.HandleFunc("/create", func(w http.ResponseWriter, r *http.Request) {
-        websocket.HandleCORS(w, r)
         var id *int
         err := db.QueryRow("SELECT COALESCE(MAX(id), 0) FROM user;").Scan(&id)
         if err != nil {

@@ -28,5 +28,5 @@ stop:
 	docker compose down -v
 
 stop_services:
-	sudo systemctl stop docker.socker
+	sudo systemctl stop docker.socket
 	sudo systemctl stop docker

@@ -21,7 +21,7 @@ func TestUser(t *testing.T) {
         t.Errorf("Normal case failed: expected nil, instead got '%s'", err)
     }
 
-    db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(127.0.0.1:3306)/%s?parseTime=true", env.MySQL.User, env.MySQL.Password, env.MySQL.TestDatabase))
+    db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?parseTime=true", env.MySQL.User, env.MySQL.Password, env.MySQL.Host, env.MySQL.Port, env.MySQL.TestDatabase))
     if err != nil {
         t.Errorf("Normal case failed: expected nil, instead got '%s'", err)
     }
