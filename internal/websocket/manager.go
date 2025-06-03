@@ -77,7 +77,7 @@ func SendPixel(even Event, c *Client) error {
         return err
     }
 
-    pixel := manager.NewPixel(send_pixel.Pixel.X, send_pixel.Pixel.Y, send_pixel.Pixel.Color, user.Id, pixel_edit_count.EditCount + 1, fmt.Sprintf("%v", time.Now()))
+    pixel := manager.NewPixel(send_pixel.Pixel.X, send_pixel.Pixel.Y, send_pixel.Pixel.Color, user.Id, pixel_edit_count.EditCount + 1, time.Now())
     err = pixel.UpdatePixel(db)
     if err != nil {
         return err
@@ -229,12 +229,15 @@ func (m *Manager) removeClient(client *Client) {
 
 func checkOrigin(r *http.Request) bool {
     allowedOrigins := map[string]bool {
-        "http://localhost:8080": true,
-        "https://localhost:8080": true,
         "http://localhost:5173": true,
         "http://192.168.1.27:5173": true,
         "http://localhost:4173": true,
         "http://192.168.1.27:4173": true,
+    }
+
+    for port := 8080; port <= 8085; port++ {
+        allowedOrigins[fmt.Sprintf("http://localhost:%v", port)] = true
+        allowedOrigins[fmt.Sprintf("https://localhost:%v", port)] = true
     }
 
     origin := r.Header.Get("Origin")
