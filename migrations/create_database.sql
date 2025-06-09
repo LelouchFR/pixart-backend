@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS `pixart`.`pixel` (
     color INT,
     user_id INT,
     edit_count INT,
-    created_at VARCHAR(100),
+    created_at TIMESTAMP,
     PRIMARY KEY(x, y)
 );
 

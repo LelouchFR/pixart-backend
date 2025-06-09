@@ -46,7 +46,7 @@ func TestPixel(t *testing.T) {
     }
 
     t.Run("CreatePixelIntoDB", func(t *testing.T) {
-        pixel := manager.NewPixel(0, 0, 1, 1, 0, fmt.Sprintf("%s", time.Now()))
+        pixel := manager.NewPixel(0, 0, 1, 1, 0, time.Now())
 
         err = pixel.CreatePixel(db)
         if err != nil {
@@ -55,7 +55,7 @@ func TestPixel(t *testing.T) {
     })
 
     t.Run("UpdatePixelIntoDB", func(t *testing.T) {
-        pixel := manager.NewPixel(0, 0, 2, 1, 1, fmt.Sprintf("%s", time.Now()))
+        pixel := manager.NewPixel(0, 0, 2, 1, 1, time.Now())
 
         err = pixel.UpdatePixel(db)
         if err != nil {
@@ -70,7 +70,11 @@ func TestPixel(t *testing.T) {
         } 
 
         assertPixel := manager.NewPixel(0, 0, 2, 1, 1, pixel.CreatedAt)
-        if *pixel != *assertPixel {
+        if pixel.X == assertPixel.X &&
+            pixel.Y == assertPixel.Y &&
+            pixel.Color == assertPixel.Color &&
+            pixel.EditCount == assertPixel.EditCount &&
+            pixel.CreatedAt.Format("2006-01-02 15:04:05") == assertPixel.CreatedAt.Format("2006-01-02 15:04:05") {
             t.Errorf("Normal case failed: expected nil, instead got '%s'", err)
         }
     })

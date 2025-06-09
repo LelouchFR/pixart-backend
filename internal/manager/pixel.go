@@ -12,10 +12,10 @@ type Pixel struct {
     Color int `json:"color"`
     UserID int `json:"user_id"`
     EditCount int `json:"edit_count"`
-    CreatedAt string `json:"created_at"` // converted to time.Time after getting recieved
+    CreatedAt time.Time `json:"created_at"`
 }
 
-func NewPixel(x int, y int, color int, uid int, edit_count int, created_at string) *Pixel {
+func NewPixel(x int, y int, color int, uid int, edit_count int, created_at time.Time) *Pixel {
     px := &Pixel{
         X: x,
         Y: y,
@@ -30,7 +30,7 @@ func NewPixel(x int, y int, color int, uid int, edit_count int, created_at strin
 
 func (px *Pixel) CreatePixel(db *sql.DB) error {
     query := "INSERT INTO pixel (x, y, color, user_id, edit_count, created_at) VALUES (?, ?, ?, ?, ?, ?)"
-    _, err := db.Exec(query, px.X, px.Y, px.Color, px.UserID, px.EditCount, px.CreatedAt)
+    _, err := db.Exec(query, px.X, px.Y, px.Color, px.UserID, px.EditCount, px.CreatedAt.Format("2006-01-02 15:04:05"))
     if err != nil {
         return err
     }
@@ -40,7 +40,7 @@ func (px *Pixel) CreatePixel(db *sql.DB) error {
 
 func (px *Pixel) UpdatePixel(db *sql.DB) error {
     query := "UPDATE pixel SET color = ?, user_id = ?, created_at = ?, edit_count = ? WHERE x = ? AND y = ?"
-    _, err := db.Exec(query, px.Color, px.UserID, px.CreatedAt, px.EditCount + 1, px.X, px.Y)
+    _, err := db.Exec(query, px.Color, px.UserID, px.CreatedAt.Format("2006-01-02 15:04:05"), px.EditCount + 1, px.X, px.Y)
     if err != nil {
         return err
     }
@@ -55,7 +55,7 @@ func (px *Pixel) UpdatePixel(db *sql.DB) error {
 }
 
 func GetPixel(db *sql.DB, x int, y int) (*Pixel, error) {
-    query := "SELECT * FROM pixel WHERE x = ? AND y = ?"
+    query := "SELECT x, y, color, user_id, edit_count, created_at FROM pixel WHERE x = ? AND y = ?"
     var pixel Pixel
 
     err := db.QueryRow(query, x, y).Scan(&pixel.X, &pixel.Y, &pixel.Color, &pixel.UserID, &pixel.EditCount, &pixel.CreatedAt)
@@ -70,11 +70,11 @@ func GetPixel(db *sql.DB, x int, y int) (*Pixel, error) {
 }
 
 func CreateCanvas(db *sql.DB, width int, height int) error {
-    for x := 0; x <= width; x++ {
-        for y := 0; y <= height; y++ {
+    for x := range width {
+        for y := range height {
             _, err := GetPixel(db, x, y)
             if err != nil {
-                pixel := NewPixel(x, y, 9, 0, 0, fmt.Sprintf("%v", time.Now()))
+                pixel := NewPixel(x, y, 1, 0, 0, time.Now())
                 err := pixel.CreatePixel(db)
                 if err != nil {
                     return err
@@ -82,14 +82,13 @@ func CreateCanvas(db *sql.DB, width int, height int) error {
             }
         }
     }
-
     return nil
 }
 
 func GetCanvas(db *sql.DB, width int, height int) ([]*Pixel, error) {
     res := make([]*Pixel, width * height)
-    for x := 0; x < width; x++ {
-        for y := 0; y < height; y++ {
+    for x := range width {
+        for y := range height {
             pixel, err := GetPixel(db, x, y)
             if err != nil {
                 return nil, err

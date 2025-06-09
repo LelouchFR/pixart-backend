@@ -21,7 +21,8 @@ test:
 	go test ./... -cover -v
 
 run:
-	docker compose up -d --build
+	# opening 5 backends to prevent crashes, need to fix random crashes
+	docker compose up -d --build --scale backend=5
 	docker compose logs -f
 
 stop:
