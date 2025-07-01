@@ -9,7 +9,7 @@ import (
 )
 
 var (
-    pongWait = 10 * time.Second
+    pongWait = 20 * time.Second
     pingInterval = (pongWait * 9) / 10
 )
 
@@ -21,6 +21,7 @@ type Client struct {
 
     // egress is used to avoid concurrent writes on the ws conn
     egress chan Event
+    done chan struct{}
 }
 
 func NewClient(conn *websocket.Conn, manager *Manager) *Client {
@@ -28,11 +29,13 @@ func NewClient(conn *websocket.Conn, manager *Manager) *Client {
         connection: conn,
         manager: manager,
         egress: make(chan Event),
+        done: make(chan struct{}),
     }
 }
 
 func (c *Client) readMessages() {
     defer func() {
+        close(c.done)
         c.manager.removeClient(c)
     }()
 
@@ -76,9 +79,8 @@ func (c *Client) writeMessages() {
         select {
         case message, ok := <-c.egress:
             if !ok {
-                if err := c.connection.WriteMessage(websocket.CloseMessage, nil); err != nil {
-                    log.Println("connection closed: ", err)
-                }
+                log.Println("egress channel closed")
+                return
             }
 
             data, err := json.Marshal(message)
@@ -89,7 +91,9 @@ func (c *Client) writeMessages() {
 
             if err := c.connection.WriteMessage(websocket.TextMessage, data); err != nil {
                 log.Printf("failed to send message: %v", err)
+                return
             }
+
             log.Println("message sent")
 
         case <-ticker.C:
@@ -99,6 +103,10 @@ func (c *Client) writeMessages() {
                 log.Println("writemsg err: ", err)
                 return
             }
+
+        case <- c.done:
+            log.Println("writemsg: done signal received, exiting")
+            return
         }
     }
 }
