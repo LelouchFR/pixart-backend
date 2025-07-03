@@ -37,7 +37,7 @@ func NewManager(ctx context.Context) *Manager {
     m := &Manager{
         clients: make(ClientList),
         handlers: make(map[string]EventHandler),
-        otps: NewRetentionMap(ctx, 5 * time.Second),
+        otps: *NewRetentionMap(ctx, 5 * time.Second),
     }
 
     m.setupEventHandlers()
@@ -182,6 +182,8 @@ func (m *Manager) LoginHandler(w http.ResponseWriter, r *http.Request) {
     user, err := manager.GetUser(db, req.Username) // from the database side
     if err != nil {
         fmt.Println(err)
+        http.Error(w, "Unauthorized", http.StatusUnauthorized)
+        return
     }
 
     // check if user and password are in the database and are equal
@@ -223,6 +225,7 @@ func (m *Manager) removeClient(client *Client) {
 
     if _, ok := m.clients[client]; ok {
         client.connection.Close()
+        close(client.egress)
         delete(m.clients, client)
     }
 }
