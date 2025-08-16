@@ -9,6 +9,8 @@
 
 ## Installation
 
+You can use Docker to run the backend in a container.
+
 You will need:
 
 - Golang to run the whole backend
@@ -96,8 +98,9 @@ pixart-backend
 │       ├── manager.go          # Handles CORS and connections to the websocket
 │       └── otp.go              # One Time Password creator for security for the websocket
 ├── migrations/                 # Database migrations folder (SQL scripts)
-│   ├── create_user_table.sql
-│   └── create_pixel_table.sql
+│   ├── create_database.sql     # SQL file to create the user and the pixel table
+│   └── Dockerfile              # file to create the database in the docker container
+├── tests/
 ├── .env                        # Environment variables (DB connection, API keys)
 ├── go.mod                      # Go module dependencies
 ├── go.sum                      # Go lock module dependencies
