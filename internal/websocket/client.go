@@ -1,6 +1,7 @@
 package websocket
 
 import (
+	"context"
 	"encoding/json"
 	"log"
 	"time"
@@ -21,21 +22,25 @@ type Client struct {
 
     // egress is used to avoid concurrent writes on the ws conn
     egress chan Event
-    done chan struct{}
+	ctx context.Context
+	cancel context.CancelFunc
 }
 
 func NewClient(conn *websocket.Conn, manager *Manager) *Client {
+	ctx, cancel := context.WithCancel(context.Background())
+
     return &Client{
         connection: conn,
         manager: manager,
         egress: make(chan Event),
-        done: make(chan struct{}),
+		ctx: ctx,
+		cancel: cancel,
     }
 }
 
 func (c *Client) readMessages() {
     defer func() {
-        close(c.done)
+		c.cancel()
         c.manager.removeClient(c)
     }()
 
@@ -104,7 +109,7 @@ func (c *Client) writeMessages() {
                 return
             }
 
-        case <- c.done:
+        case <- c.ctx.Done():
             log.Println("writemsg: done signal received, exiting")
             return
         }
